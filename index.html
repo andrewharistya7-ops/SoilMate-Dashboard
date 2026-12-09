@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soil Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 25px;
+      font-family: Arial, sans-serif;
+      background: #f4f7f5;
+      color: #203b2c;
+    }
+    .container { max-width: 950px; margin: auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    h1 { margin: 0; font-size: 26px; }
+    .muted { color: #78877d; font-size: 13px; }
+    .status {
+      background: #e0f3e6;
+      color: #23834b;
+      padding: 8px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 3px 15px #00000008;
+      margin-bottom: 18px;
+    }
+    .main-value {
+      font-size: 58px;
+      font-weight: bold;
+      margin: 15px 0;
+    }
+    .bar {
+      background: #e8eee9;
+      height: 11px;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: #39865c;
+      transition: width .5s;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .condition {
+      font-weight: bold;
+      color: #39865c;
+      margin-top: 12px;
+    }
+    canvas { max-height: 270px; }
+    footer {
+      text-align: center;
+      color: #89958c;
+      font-size: 12px;
+      margin-top: 25px;
+    }
+    @media(max-width:600px) {
+      body { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .main-value { font-size: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div>
+        <h1>Soil Monitor</h1>
+        <p class="muted">IoT Soil Moisture Monitoring</p>
+      </div>
+      <span class="status">DEMO MODE</span>
+    </header>
+
+    <section class="card">
+      <p class="muted">Soil Moisture Level</p>
+      <div class="main-value">
+        <span id="moisture">--</span>%
+      </div>
+      <div class="bar">
+        <div class="fill" id="bar"></div>
+      </div>
+      <p class="condition" id="condition">Menunggu data sensor</p>
+      <p class="muted" id="updated">Belum ada pembacaan</p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <p class="muted">Sensor Location</p>
+        <h3>Petak Tanah 01</h3>
+        <p class="muted">Single Sensor Point</p>
+      </div>
+      <div class="card">
+        <p class="muted">Connection</p>
+        <h3 id="connection">Menunggu data</h3>
+        <p class="muted">ESP32 + ThingSpeak</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Moisture History</h3>
+      <canvas id="chart"></canvas>
+    </section>
+
+    <footer>
+      Soil Monitoring System | ESP32 + ThingSpeak
+    </footer>
+  </main>
+
+  <script>
+    const chart = new Chart(
+      document.getElementById('chart'), {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Kelembaban (%)',
+            data: [],
+            borderColor: '#39865c',
+            backgroundColor: '#39865c22',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { min: 0, max: 100 }
+          }
+        }
+      }
+    );
+
+    // Data ilustrasi sementara
+    const demoData = [48, 52, 50, 57, 61, 65];
+
+    function showData(value, time) {
+      document.getElementById('moisture').textContent = value;
+      document.getElementById('bar').style.width = value + '%';
+      document.getElementById('updated').textContent =
+        'Last update: ' + time;
+      document.getElementById('connection').textContent = 'Demo';
+
+      let condition = 'Normal';
+      if (value < 40) condition = 'Kering';
+      else if (value > 75) condition = 'Basah';
+
+      document.getElementById('condition').textContent = condition;
+    }
+
+    demoData.forEach((value, index) => {
+      chart.data.labels.push('Data ' + (index + 1));
+      chart.data.datasets[0].data.push(value);
+    });
+
+    chart.update();
+    showData(65, 'Data ilustrasi');
+  </script>
+</body>
+</html>
